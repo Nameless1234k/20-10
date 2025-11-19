@@ -1,0 +1,419 @@
+/* Thiết lập cơ bản */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #fce4ec; /* Màu hồng phấn nhẹ nhàng */
+    background-image: radial-gradient(#f8bbd0 1px, transparent 1px);
+    background-size: 20px 20px;
+    font-family: 'Playfair Display', serif;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+/* Khung cảnh 3D */
+.scene {
+    perspective: 1500px;
+    width: 320px;
+    height: 450px;
+}
+
+/* Container chính của thiệp */
+.card {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+    border-radius: 10px;
+}
+
+/* --- PHẦN BÌA (LẬT RA) --- */
+.card-cover {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    transform-origin: left; /* Điểm xoay ở cạnh trái */
+    transform-style: preserve-3d;
+    transition: transform 1s cubic-bezier(0.4, 0.0, 0.2, 1);
+    z-index: 2;
+    border-radius: 10px;
+}
+
+/* Khi mở thiệp */
+.card.is-open .card-cover {
+    transform: rotateY(-140deg); /* Mở ra 140 độ */
+}
+
+/* Mặt trước và sau của bìa */
+.cover-front, .cover-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden; /* Ẩn mặt sau */
+    border-radius: 10px;
+}
+
+/* Thiết kế mặt trước bìa */
+.cover-front {
+    background: linear-gradient(135deg, #ff80ab 0%, #ff4081 100%);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    border: 5px solid #fff;
+    overflow: hidden; /* Để cắt ruy băng thừa */
+}
+
+/* Thiết kế mặt sau bìa (bên trái khi mở) */
+.cover-back {
+    background-color: #fff;
+    transform: rotateY(180deg);
+    background-image: 
+        linear-gradient(#f0f0f0 1px, transparent 1px),
+        linear-gradient(90deg, #f0f0f0 1px, transparent 1px);
+    background-size: 20px 20px;
+    border-right: 1px solid #eee; /* Tạo nếp gấp */
+    /* Thêm flex để căn giữa hoa */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+/* --- PHẦN NỘI DUNG (CỐ ĐỊNH BÊN DƯỚI) --- */
+.card-inside {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background-color: #fff;
+    z-index: 1;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 30px;
+    border: 2px solid #ff80ab;
+    /* Họa tiết giấy */
+    background-image: 
+        linear-gradient(#f0f0f0 1px, transparent 1px),
+        linear-gradient(90deg, #f0f0f0 1px, transparent 1px);
+    background-size: 20px 20px;
+    box-shadow: inset 5px 0 10px rgba(0,0,0,0.05); /* Bóng đổ tạo chiều sâu nếp gấp */
+}
+
+/* Nội dung chữ */
+.front-content {
+    z-index: 2;
+}
+
+.front-content h1 {
+    font-family: 'Dancing Script', cursive;
+    font-size: 3.5rem;
+    line-height: 1.2;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+}
+
+.decoration {
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin: 15px 0;
+    letter-spacing: 3px;
+    border-top: 2px solid rgba(255,255,255,0.5);
+    border-bottom: 2px solid rgba(255,255,255,0.5);
+    padding: 5px 0;
+    display: inline-block;
+}
+
+.sub-text {
+    font-size: 1.2rem;
+    margin-top: 10px;
+    font-style: italic;
+}
+
+.click-hint {
+    position: absolute;
+    bottom: 20px;
+    width: 100%;
+    left: 0;
+    font-size: 0.8rem;
+    opacity: 0.7;
+    animation: pulse 2s infinite;
+}
+
+/* Hiệu ứng phóng to chữ khi mở */
+.inside-content {
+    transition: transform 0.8s ease 0.3s;
+    transform: scale(0.9);
+    opacity: 0.8;
+    position: relative;
+    z-index: 2;
+}
+
+.card.is-open .inside-content {
+    transform: scale(1.1);
+    opacity: 1;
+}
+
+.inside-content h2 {
+    color: #c2185b;
+    font-family: 'Dancing Script', cursive;
+    font-size: 2rem;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.message {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: #444;
+    text-align: justify;
+    margin-bottom: 30px;
+}
+
+.signature {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.8rem;
+    color: #c2185b;
+    font-weight: bold;
+    text-align: right;
+    margin-top: auto;
+    padding-right: 10px;
+}
+
+/* --- TRANG TRÍ --- */
+/* Ruy băng */
+.ribbon {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 150px;
+    height: 150px;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.ribbon::before {
+    content: "";
+    position: absolute;
+    top: 30px;
+    right: -35px;
+    width: 180px;
+    height: 30px;
+    background: #d32f2f; /* Đổi màu đỏ đậm hơn cho nổi bật */
+    transform: rotate(45deg);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    border: 1px dashed rgba(255,255,255,0.5);
+}
+
+
+
+
+/* Thêm CSS cho hoa chi tiết từ file đính kèm */
+:root {
+    --sun-petal: #ffc700;
+    --sun-center-1: #5c3b22;
+    --sun-center-2: #8b5a3c;
+    --gerb-petal-1: #ff7ab6;
+    --gerb-petal-2: #ffb86b;
+}
+
+.flower-wrapper {
+    position: absolute;
+}
+
+/* Cập nhật vị trí hoa hướng dương bên trong */
+.sunflower-wrapper-inside {
+    /* Điều chỉnh vị trí hoa hướng dương cho cân đối hơn với lề */
+    bottom: 85%;
+    right: -10%;
+    transform: scale(0.83); /* Tăng kích thước lên một chút cho đẹp */
+    z-index: 10;
+}
+
+
+
+/* Thêm style cho vị trí hoa đồng tiền bên trong */
+.gerbera-wrapper-inside {
+    bottom:-27%;
+    left: -5%;
+    transform: scale(0.78);
+    z-index: 10;
+}
+
+.sunflower-wrapper {
+    top: 15%;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+/* Hoa hướng dương chi tiết */
+.sunflower-detailed {
+    --size: 120px;
+    width: var(--size);
+    height: var(--size);
+    position: relative;
+    animation: sway 6s ease-in-out infinite;
+}
+
+.sunflower-detailed .petal {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 24%;
+    height: 46%;
+    background: var(--sun-petal);
+    border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%;
+    transform-origin: 50% 90%;
+    margin-left: -12%;
+    margin-top: -46%;
+    box-shadow: 0 6px 10px rgba(0,0,0,0.08) inset;
+}
+
+.sunflower-detailed .petal:nth-child(even) { filter: brightness(0.95); }
+.sunflower-detailed .petal:nth-child(1) { transform: rotate(0deg) translateY(-6%); }
+.sunflower-detailed .petal:nth-child(2) { transform: rotate(20deg) translateY(-6%); }
+.sunflower-detailed .petal:nth-child(3) { transform: rotate(40deg) translateY(-6%); }
+.sunflower-detailed .petal:nth-child(4) { transform: rotate(60deg) translateY(-6%); }
+.sunflower-detailed .petal:nth-child(5) { transform: rotate(80deg) translateY(-6%); }
+.sunflower-detailed .petal:nth-child(6) { transform: rotate(100deg) translateY(-6%); }
+.sunflower-detailed .petal:nth-child(7) { transform: rotate(120deg) translateY(-6%); }
+.sunflower-detailed .petal:nth-child(8) { transform: rotate(140deg) translateY(-6%); }
+.sunflower-detailed .petal:nth-child(9) { transform: rotate(160deg) translateY(-6%); }
+.sunflower-detailed .petal:nth-child(10) { transform: rotate(180deg) translateY(-6%); }
+.sunflower-detailed .petal:nth-child(11) { transform: rotate(200deg) translateY(-6%); }
+.sunflower-detailed .petal:nth-child(12) { transform: rotate(220deg) translateY(-6%); }
+.sunflower-detailed .petal:nth-child(13) { transform: rotate(240deg) translateY(-6%); }
+.sunflower-detailed .petal:nth-child(14) { transform: rotate(260deg) translateY(-6%); }
+.sunflower-detailed .petal:nth-child(15) { transform: rotate(280deg) translateY(-6%); }
+.sunflower-detailed .petal:nth-child(16) { transform: rotate(300deg) translateY(-6%); }
+.sunflower-detailed .petal:nth-child(17) { transform: rotate(320deg) translateY(-6%); }
+.sunflower-detailed .petal:nth-child(18) { transform: rotate(340deg) translateY(-6%); }
+
+.sunflower-detailed .center-sun {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 46%;
+    height: 46%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, #8b5a3c 0%, #8b5a3c 70%);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.12) inset;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sunflower-detailed .seeds {
+    width: 82%;
+    height: 82%;
+    border-radius: 50%;
+    background:
+        repeating-linear-gradient(0deg, rgba(0,0,0,0.25) 0 2px, transparent 2px 6px),
+        repeating-linear-gradient(90deg, rgba(0,0,0,0.25) 0 2px, transparent 2px 6px);
+    transform: scale(0.98);
+}
+
+/* Thêm CSS cho hoa đồng tiền chi tiết */
+.gerbera-detailed {
+    --size: 120px;
+    width: var(--size);
+    height: var(--size);
+    position: relative;
+    animation: sway 7s ease-in-out infinite reverse;
+}
+
+.gerbera-detailed .petal {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 18%;
+    height: 48%;
+    background: linear-gradient(to bottom, #ff80ab, #f06292);
+    border-radius: 50% 50% 40% 40% / 70% 70% 30% 30%;
+    transform-origin: 50% 95%;
+    margin-left: -9%;
+    margin-top: -48%;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.gerbera-detailed .petal:nth-child(even) { filter: brightness(0.9); z-index: 1; }
+.gerbera-detailed .petal:nth-child(odd) { z-index: 2; }
+
+.gerbera-detailed .petal:nth-child(1) { transform: rotate(0deg) translateY(-10%); }
+.gerbera-detailed .petal:nth-child(2) { transform: rotate(15deg) translateY(-10%); }
+.gerbera-detailed .petal:nth-child(3) { transform: rotate(30deg) translateY(-10%); }
+.gerbera-detailed .petal:nth-child(4) { transform: rotate(45deg) translateY(-10%); }
+.gerbera-detailed .petal:nth-child(5) { transform: rotate(60deg) translateY(-10%); }
+.gerbera-detailed .petal:nth-child(6) { transform: rotate(75deg) translateY(-10%); }
+.gerbera-detailed .petal:nth-child(7) { transform: rotate(90deg) translateY(-10%); }
+.gerbera-detailed .petal:nth-child(8) { transform: rotate(105deg) translateY(-10%); }
+.gerbera-detailed .petal:nth-child(9) { transform: rotate(120deg) translateY(-10%); }
+.gerbera-detailed .petal:nth-child(10) { transform: rotate(135deg) translateY(-10%); }
+.gerbera-detailed .petal:nth-child(11) { transform: rotate(150deg) translateY(-10%); }
+.gerbera-detailed .petal:nth-child(12) { transform: rotate(165deg) translateY(-10%); }
+.gerbera-detailed .petal:nth-child(13) { transform: rotate(180deg) translateY(-10%); }
+.gerbera-detailed .petal:nth-child(14) { transform: rotate(195deg) translateY(-10%); }
+.gerbera-detailed .petal:nth-child(15) { transform: rotate(210deg) translateY(-10%); }
+.gerbera-detailed .petal:nth-child(16) { transform: rotate(225deg) translateY(-10%); }
+.gerbera-detailed .petal:nth-child(17) { transform: rotate(240deg) translateY(-10%); }
+.gerbera-detailed .petal:nth-child(18) { transform: rotate(255deg) translateY(-10%); }
+.gerbera-detailed .petal:nth-child(19) { transform: rotate(270deg) translateY(-10%); }
+    .gerbera-detailed .petal:nth-child(20) { transform: rotate(285deg) translateY(-10%); }
+.gerbera-detailed .petal:nth-child(21) { transform: rotate(300deg) translateY(-10%); }
+.gerbera-detailed .petal:nth-child(22) { transform: rotate(315deg) translateY(-10%); }
+.gerbera-detailed .petal:nth-child(23) { transform: rotate(330deg) translateY(-10%); }
+.gerbera-detailed .petal:nth-child(24) { transform: rotate(345deg) translateY(-10%); }
+
+.gerbera-detailed .inner-ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 35%;
+    height: 35%;
+    border-radius: 50%;
+    background: radial-gradient(circle, #333 30%, #555 100%);
+    z-index: 10;
+    border: 3px solid #f8bbd0;
+}
+
+.gerbera-detailed .core {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: repeating-radial-gradient(#333 0, #333 2px, #444 3px, #444 4px);
+}
+
+@keyframes sway {
+    0% { transform: rotate(-6deg); }
+    50% { transform: rotate(6deg); }
+    100% { transform: rotate(-6deg); }
+}
+
+@keyframes pulse {
+    0% { opacity: 0.5; }
+    50% { opacity: 1; }
+    100% { opacity: 0.5; }
+}
+
+@media (max-width: 400px) {
+    .scene {
+        width: 280px;
+        height: 400px;
+    }
+    .front-content h1 {
+        font-size: 2.8rem;
+    }
+}
